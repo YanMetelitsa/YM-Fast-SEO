@@ -48,14 +48,14 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 *Fixed*
 
 * OpenGraph preview image output when `allow_url_fopen` is disallowed
-* Sending noindex posts to IndexNow
+* Sending `noindex` posts to IndexNow
 * Small improvements and minor fixes
 
 = 4.2.0 =
 
 *Added*
 
-* Archive URLs to corresponding Post Type sitemaps
+* Archive URLs in corresponding post types sitemaps
 
 *Fixed*
 
@@ -79,8 +79,8 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 * Meta tags for archive pages
 * Length indicators in quick edit
 * [`ymfseo_print_head_scripts`](https://yanmet.com/blog/ym-fast-seo-wordpress-plugin-documentation#ymfseo_print_head_scripts) filter
-* Checking website optimization for working with AI crawlers
-* `llms.txt` and `llms-full.txt` files generation function
+* Checking website optimization for interactions with AI crawlers
+* `llms.txt` and `llms-full.txt` files generation
 * [`ymfseo_{$post_type}_posts_llms_txt_custom_fields`](https://yanmet.com/blog/ym-fast-seo-wordpress-plugin-documentation#ymfseo_post_type_llms_txt_custom_fields) filter
 
 *Fixed*
@@ -91,11 +91,11 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 *Added*
 
-* Wide support for SVG site icons. If you use an SVG site icon (requires a [third-party plugin](https://wordpress.org/plugins/search/SVG/)), it will now be rendered according to modern web standards
+* Wide support of SVG site icons. If you use an SVG icon (requires a [third-party plugin](https://wordpress.org/plugins/search/SVG/)), it will be rendered according to modern web standards
 
 *Fixed*
 
-* SEO check when unnecessary title parts are enabled
+* SEO checks when unnecessary title parts are enabled
 
 = 3.4.1 =
 
@@ -117,7 +117,7 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 *Fixed*
 
-* Open Graph/Twitter Cards canonical URL
+* Open Graph and Twitter Cards canonical URL
 * IndexNow sending for `noindex` taxonomies
 * Posts auto descriptions length
 
@@ -125,7 +125,7 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 *Fixed*
 
-* Text fields sanitization now preserves custom tags
+* Removing custom tags during fields sanitization
 
 = 3.3.1 =
 
@@ -157,18 +157,18 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 *Fixed*
 
-* Now `noindex` taxonomies are not displayed in sitemaps
+* Displaying `noindex` taxonomies in sitemaps
 
 = 3.2.7 =
 
 *Added*
 
-* Taxonomy default "Indexing" settings option
-* Default terms Title & Description values in placeholders
+* "Indexing" settings option for taxonomy
+* "Title" and "Description" values in term placeholders
 
 *Fixed*
 
-* Quick edit SEO fields
+* Quick edit of SEO fields
 
 = 3.2.6 =
 
@@ -184,11 +184,11 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 *Added*
 
-* Quick edit SEO fields
+* Quick edit of SEO fields
 
 *Fixed*
 
-* Editor Role capabilities
+* Role capabilities
 
 = 3.2.3 =
 
@@ -231,22 +231,22 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 *Fixed*
 
 * Activation/Deactivation hook
-* Roles capabilities
+* Role capabilities
 
 = 3.1.0 =
 
 *Added*
 
 * "Head Scripts" editor
-* "Hide Users Sitemap" option
+* "Hide Users Sitemap" settings option
 * `<link rel="next">` tag for pagination pages
 
 *Fixed*
 
 * User page meta tags
 * Multisite `robots.txt` edit
-* Representative image
-* IndexNow
+* Representative's image
+* IndexNow sending
 * Empty IndexNow table on the Site SEO Health page
 * Settings page UI
 
@@ -255,17 +255,17 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 *Added*
 
 * IndexNow system
-* Site SEO Health page
+* Site's SEO Health page
 * Logs system
-* Representative organization types
+* Types of representative organization
 
 = 2.2.1 =
 
 *Added*
 
-* "Clear Excerpts" option
-* Additional "Save" settings page button
-* Version of the current theme now appends to the preview image URL
+* "Clear Excerpts" settings option
+* Additional "Save" button on settings page
+* Version of the current theme in Open Graph preview image URL
 
 = 2.2.0 =
 
@@ -273,11 +273,11 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 * Length check for taxonomy meta fields
 * "Online Store" organization type
-* Representative "Phone", "City", "Address", "Region", "Postal Code", "Image" options
+* Representative's "Phone", "City", "Address", "Region", "Postal Code", "Image" settings options
 
 *Fixed*
 
-* Taxonomy meta fields security
+* Taxonomy meta fields security issue
 
 = 2.1.0 =
 
@@ -304,8 +304,8 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 *Added*
 
 * Settings page UI
-* "Post Types" and "Taxonomies" settings blocks
-* "Representative" settings block
+* "Post Types" and "Taxonomies" settings sections
+* "Representative" settings section
 
 *Fixed*
 
@@ -326,7 +326,7 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 * "Page Type" meta field
 * "Clear Titles", "Title Separator", "Preview Image" settings options
-* Ability to disallow indexing for individual pages/posts
+* Ability to disable indexing for individual pages and posts
 * Webmaster services integrations
 
 *Fixed*
