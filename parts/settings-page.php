@@ -11,7 +11,12 @@
 	<nav class="nav-tab-wrapper">
 		<?php foreach ( YMFSEO\Settings::$registered_sections as $ymfseo_section ) : ?>
 			<div class="nav-tab" data-target="<?php echo esc_attr( $ymfseo_section[ 'slug' ] ); ?>">
-				<span class="dashicons <?php echo esc_attr( $ymfseo_section[ 'icon' ] ); ?>"></span>
+				<?php if ( function_exists( 'wp_get_icon' ) && $ymfseo_section[ 'wp_icon' ] ) : ?>
+					<?php echo wp_get_icon( $ymfseo_section[ 'wp_icon' ], [ 'size' => 18 ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php else : ?>
+					<span class="dashicons <?php echo esc_attr( $ymfseo_section[ 'icon' ] ); ?>"></span>
+				<?php endif; ?>
+				
 				<span><?php echo esc_html( $ymfseo_section[ 'title' ] ); ?></span>
 			</div>
 		<?php endforeach; ?>

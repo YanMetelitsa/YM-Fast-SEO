@@ -17,7 +17,6 @@
 	); ?>
 
 	<?php
-		// phpcs:ignore
 		printf( '<img src="%s" id="%s" alt="%s" style="%s" %s onclick="%s">',
 			esc_url( $ymfseo_image_uri ?? '' ),
 			esc_attr( "{$args[ 'label_for' ]}-img" ),

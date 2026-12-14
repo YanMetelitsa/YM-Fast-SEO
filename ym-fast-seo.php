@@ -4,9 +4,9 @@
  * Plugin Name:       YM Fast SEO
  * Description:       Enhance your website with powerful, intuitive, and user-friendly SEO tools.
  * Plugin URI:        https://yanmet.com/blog/ym-fast-seo-wordpress-plugin-documentation
- * Version:           4.2.1
+ * Version:           4.3.0
  * Requires PHP:      7.4
- * Requires at least: 5.5.1
+ * Requires at least: 5.3
  * Author:            Yan Metelitsa
  * Author URI:        https://yanmet.com/
  * License:           GPLv3

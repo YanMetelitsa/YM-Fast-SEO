@@ -54,7 +54,8 @@
 			<select name="ymfseo-page-type">
 				<?php
 					$ymfseo_default_page_type       = Settings::get_option( "post_type_page_type_{$post_type}" );
-					$ymfseo_default_page_type_label = __( Core::$page_types[ $ymfseo_default_page_type ], 'ym-fast-seo' ); // phpcs:ignore
+					// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Dynamic value, already translated.
+					$ymfseo_default_page_type_label = __( Core::$page_types[ $ymfseo_default_page_type ], 'ym-fast-seo' );
 
 					\printf( '<option value="default">%s (%s)</option>',
 						esc_html__( 'Default', 'ym-fast-seo' ),

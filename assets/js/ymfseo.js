@@ -76,7 +76,7 @@ class YMFSEO {
 		/* Get input length */
 		let inputLength = inputValue.trim().length;
 
-		if ( inputLength > 0 && ! YMFSEO_WP.isTitlePartsHidden && 'ymfseo-title' == input.name ) {
+		if ( inputLength > 0 && ! YMFSEO_WP.isTitlePartsHidden && ( 'ymfseo-title' == input.name || input.name.includes( 'ymfseo_archive_title_' ) ) ) {
 			let separatorLength = YMFSEO_WP.titleSeparator.length;
 			let titlePartLength = YMFSEO_WP.siteName.length;
 

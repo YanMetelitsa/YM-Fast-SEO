@@ -4,6 +4,7 @@
   --ymfseo-red: #cc1818;
   --ymfseo-green: #00a32a;
   --ymfseo-yellow: #ffb900;
+  --ymfseo-orange: #ff9900;
   --ymfseo-blue: #2271b1;
   --ymfseo-settings-background: #fefefe;
   --ymfseo-settings-border: #dcdcde;
@@ -45,14 +46,31 @@
 .wp-list-table td.column-ymfseo .dashicons.good {
   color: var(--ymfseo-green);
 }
-.wp-list-table td.column-ymfseo .dashicons.bad {
-  color: var(--ymfseo-red);
-}
 .wp-list-table td.column-ymfseo .dashicons.alert {
   color: var(--ymfseo-yellow);
 }
-.wp-list-table td.column-ymfseo .dashicons.noindex {
-  color: var(--ymfseo-blue);
+.wp-list-table td.column-ymfseo .dashicons.bad {
+  color: var(--ymfseo-red);
+}
+.wp-list-table td.column-ymfseo .svg-icon {
+  stroke: var(--ymfseo-blue);
+  color: transparent;
+}
+@media screen and (min-width: 782px) {
+  .wp-list-table td.column-ymfseo .svg-icon {
+    margin-top: 1px;
+    display: flex;
+    justify-content: center;
+  }
+}
+.wp-list-table td.column-ymfseo .svg-icon.good {
+  stroke: var(--ymfseo-green);
+}
+.wp-list-table td.column-ymfseo .svg-icon.alert {
+  stroke: var(--ymfseo-orange);
+}
+.wp-list-table td.column-ymfseo .svg-icon.bad {
+  stroke: var(--ymfseo-red);
 }
 .wp-list-table td.column-ymfseo ul {
   margin: 0;
@@ -356,6 +374,9 @@ html:has(.ymfseo-settings-page) {
     scroll-margin-top: var(--ymfseo-gap-primary);
   }
 }
+.ymfseo-settings-page form section > h2 .svg-icon {
+  margin-bottom: -3px;
+}
 .ymfseo-settings-page form section {
   /* Description */
 }
@@ -418,6 +439,9 @@ html:has(.ymfseo-settings-page) {
   align-items: center;
   justify-content: center;
   font-size: 16px;
+}
+.ymfseo-settings-page form section .form-table tbody tr td .ymfseo-length-indicator {
+  margin-top: 6px;
 }
 .ymfseo-settings-page form section .form-table tbody tr.sub-field th {
   font-weight: 400;
@@ -612,6 +636,20 @@ html:has(.ymfseo-settings-page) {
 }
 .ymfseo-seo-health .health-check-accordion h4.health-check-accordion-heading .dashicons.dashicons-dismiss {
   color: var(--ymfseo-red);
+}
+.ymfseo-seo-health .health-check-accordion h4.health-check-accordion-heading .svg-icon {
+  margin-right: 10px;
+  margin-bottom: -3px;
+  stroke: var(--ymfseo-blue);
+}
+.ymfseo-seo-health .health-check-accordion h4.health-check-accordion-heading .svg-icon.yes {
+  stroke: var(--ymfseo-green);
+}
+.ymfseo-seo-health .health-check-accordion h4.health-check-accordion-heading .svg-icon.no {
+  stroke: var(--ymfseo-red);
+}
+.ymfseo-seo-health .health-check-accordion h4.health-check-accordion-heading .svg-icon.warning {
+  stroke: var(--ymfseo-yellow);
 }
 .ymfseo-seo-health .health-check-accordion .health-check-accordion-panel {
   overflow-x: auto;

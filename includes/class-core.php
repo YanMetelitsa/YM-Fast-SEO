@@ -221,11 +221,12 @@ class Core {
 
 			$wp_admin_bar->add_menu([
 				'id'     => 'ymfseo',
-				'title'  => \sprintf(
-					'<span class="ab-icon dashicons-welcome-view-site" style="top: 2px;"></span><span class="ab-label">%s</span>',
+				'title'  => \sprintf( '%s <span class="ab-label">%s</span>',
+					'<span class="ab-icon dashicons-welcome-view-site" style="top: 2px;"></span>',
 					__( 'SEO', 'ym-fast-seo' )
 				),
-				'href'   => admin_url( 'options-general.php?page=ymfseo' ),
+				'href' => admin_url( 'options-general.php?page=ymfseo' ),
+				'icon' => 'core-admin/trending-up',
 			]);
 
 			$wp_admin_bar->add_menu([
@@ -309,7 +310,7 @@ class Core {
 						$imagick->resizeImage( $size, $size, \Imagick::FILTER_LANCZOS, 1 );
 	
 						header( 'Content-Type: image/png' );
-						echo $imagick; // phpcs:ignore
+						echo $imagick; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	
 						exit;
 					}
@@ -318,7 +319,7 @@ class Core {
 					switch ( $favicon_type ) {
 						case 'svg':
 							header( 'Content-Type: image/svg+xml' );
-							echo Core::get_filesystem()->get_contents( $site_icon_path ); // phpcs:ignore
+							echo Core::get_filesystem()->get_contents( $site_icon_path ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	
 							exit;
 						case 'ico':
@@ -346,7 +347,7 @@ class Core {
 
 							header( 'Content-Type: image/x-icon' );
 							header( 'Content-Disposition: inline; filename="favicon.ico"' );
-							echo $ico->getImagesBlob(); // phpcs:ignore
+							echo $ico->getImagesBlob(); // phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped
 
 							exit;
 					}
@@ -537,13 +538,13 @@ class Core {
 
 		// Removes `noindex` pages from the sitemap.
 		add_filter( 'wp_sitemaps_posts_query_args', function ( array $args ) : array {
-			// phpcs:ignore
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Used only for sitemap generation.
 			$args[ 'post__not_in' ] = $args[ 'post__not_in' ] ?? [];
 
 			$page_query = new \WP_Query([
 				'post_type'      => Core::get_public_post_types(),
-				'meta_key'       => 'ymfseo_fields',	// phpcs:ignore
-				'meta_value'     => 'noindex";s:1',		// phpcs:ignore
+				'meta_key'       => 'ymfseo_fields', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Used only for sitemap generation.
+				'meta_value'     => 'noindex";s:1',	 // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Used only for sitemap generation.
 				'meta_compare'   => 'LIKE',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
@@ -571,63 +572,65 @@ class Core {
 			return $taxonomies;
 		});
 
-		// Adds Archive URLs to sitemaps.
-		add_filter( 'wp_sitemaps_posts_pre_url_list', function ( ?array $url_list, string $post_type, int $page_num ) : ?array {
-			// Check sitemap number.
-			if ( 1 !== $page_num ) {
-				return $url_list;
-			}
+		if ( function_exists( 'wp_sitemaps_get_max_urls' ) ) {
+			// Adds Archive URLs to sitemaps.
+			add_filter( 'wp_sitemaps_posts_pre_url_list', function ( ?array $url_list, string $post_type, int $page_num ) : ?array {
+				// Check sitemap number.
+				if ( 1 !== $page_num ) {
+					return $url_list;
+				}
 
-			// Get and check Post Type.
-			$post_type_object = get_post_type_object( $post_type );
+				// Get and check Post Type.
+				$post_type_object = get_post_type_object( $post_type );
 
-			if ( ! $post_type_object || ! $post_type_object->public || ! $post_type_object->has_archive ) {
-				return $url_list;
-			}
+				if ( ! $post_type_object || ! $post_type_object->public || ! $post_type_object->has_archive ) {
+					return $url_list;
+				}
 
-			// Get and check Archive URL.
-			$archive_url = get_post_type_archive_link( $post_type );
+				// Get and check Archive URL.
+				$archive_url = get_post_type_archive_link( $post_type );
 
-			if ( ! $archive_url ) {
-				return $url_list;
-			}
+				if ( ! $archive_url ) {
+					return $url_list;
+				}
 
-			// Recreate the standard WordPress Post sitemap entries.
-			$url_list = [];
-			
-			$newest_post = get_posts([
-				'post_type'      => $post_type,
-				'posts_per_page' => 1,
-				'orderby'        => 'post_date',
-				'order'          => 'ASC',
-			]);
+				// Recreate the standard WordPress Post sitemap entries.
+				$url_list = [];
+				
+				$newest_post = get_posts([
+					'post_type'      => $post_type,
+					'posts_per_page' => 1,
+					'orderby'        => 'post_date',
+					'order'          => 'ASC',
+				]);
 
-			// Add archive URL first.
-			$url_list[] = [
-				'loc'     => $archive_url,
-				'lastmod' => ! empty( $newest_post[ 0 ] ) ? wp_date( DATE_W3C, strtotime( $newest_post[ 0 ]->post_modified_gmt ) ) : '',
-			];
-
-			// Add Posts.
-			$query = new \WP_Query([
-				'post_type'              => $post_type,
-				'post_status'            => 'publish',
-				'posts_per_page'         => wp_sitemaps_get_max_urls( 'posts' ),
-				'paged'                  => $page_num,
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			]);
-
-			foreach ( $query->posts as $post ) {
+				// Add archive URL first.
 				$url_list[] = [
-					'loc'     => get_permalink( $post ),
-					'lastmod' => wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ),
+					'loc'     => $archive_url,
+					'lastmod' => ! empty( $newest_post[ 0 ] ) ? wp_date( DATE_W3C, strtotime( $newest_post[ 0 ]->post_modified_gmt ) ) : '',
 				];
-			}
 
-			return $url_list;
-		}, 10, 3 );
+				// Add Posts.
+				$query = new \WP_Query([
+					'post_type'              => $post_type,
+					'post_status'            => 'publish',
+					'posts_per_page'         => wp_sitemaps_get_max_urls( 'posts' ), // @wp-since ignore
+					'paged'                  => $page_num,
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+				]);
+
+				foreach ( $query->posts as $post ) {
+					$url_list[] = [
+						'loc'     => get_permalink( $post ),
+						'lastmod' => wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ),
+					];
+				}
+
+				return $url_list;
+			}, 10, 3 );
+		}
 	}
 
 	/**

@@ -28,7 +28,7 @@ if ( ! $ymfseo_queried_object  ) {
 
 // Head scripts.
 if ( Checker::should_print_head_scripts() ) {
-	echo Settings::get_option( 'head_scripts' ); // phpcs:ignore
+	echo Settings::get_option( 'head_scripts' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
 // Integrations.
@@ -71,6 +71,24 @@ if ( $ymfseo_queried_object && 'WP_Post' == get_class( $ymfseo_queried_object ) 
 if ( $ymfseo_canonical_url && Checker::is_current_page_has_canonical() ) {
 	\printf( '<meta property="og:url"  content="%s">', esc_url( $ymfseo_canonical_url ) );
 	\printf( '<meta name="twitter:url" content="%s">', esc_url( $ymfseo_canonical_url ) );
+} else {
+	if ( is_home() || is_archive() ) {
+		global $wp;
+
+		$ymfseo_archives_canonical_url_setting = Settings::get_option( 'archives_canonical_url' );
+
+		$ymfseo_archive_canonical_url = match( $ymfseo_archives_canonical_url_setting ) {
+			default => '',
+			'self_referencing' => home_url( add_query_arg( [], $wp->request ) ),
+			'first_page'       => get_pagenum_link( 1 ),
+		};
+
+		if ( $ymfseo_archive_canonical_url ) {
+			\printf( '<link rel="canonical" href="%s">' . "\n",
+				esc_url( $ymfseo_archive_canonical_url ),
+			);
+		}
+	}
 }
 
 // Pagination URLs.
@@ -125,7 +143,7 @@ do_action( 'ymfseo_after_print_metas' );
 // Debugs queried object data.
 if ( $ymfseo_queried_object ) {
 	\printf( '<!-- / YM Fast SEO | %s – %s -->',
-		// phpcs:ignore
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		...match ( \get_class( $ymfseo_queried_object ) ) {
 			'WP_Post'      => [ 'Post ID',   esc_html( $ymfseo_queried_object->ID ) ],
 			'WP_Post_Type' => [ 'Post Type', esc_html( $ymfseo_queried_object->name ) ],

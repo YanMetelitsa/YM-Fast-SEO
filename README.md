@@ -34,6 +34,25 @@ See [the official documentation](https://yanmet.com/blog/ym-fast-seo-wordpress-p
 
 # Changelog
 
+## 4.3.0
+
+*Added*
+
+* New WordPress 7.2 Icon system
+* Ability to output a canonical URL on archive pages
+* SEO checks for archives
+* Length indicators on some settings page fields
+
+*Fixed*
+
+* Small improvements and minor fixes
+
+*Changed*
+
+* Default meta title for the home page is the same as the site name
+* Short titles now trigger a warning rather than an error during SEO checks
+* Minimum required WordPress version has been lowered to 5.3
+
 ## 4.2.1
 
 *Fixed*

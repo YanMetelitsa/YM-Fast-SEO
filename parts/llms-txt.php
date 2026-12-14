@@ -28,7 +28,7 @@ echo "\n- " . \sprintf( esc_html__( 'This is an %s file, intended for use by lar
 
 /* translators: %s: Sitemap URL */
 echo "\n- " . \sprintf( esc_html__( 'Each section below shows up to 100 of the most recent entries. The site may contains many more sections, pages, and content than are displayed here. A complete list of site resources is available in the [sitemap](%s).', 'ym-fast-seo' ),
-	esc_url( get_sitemap_url( 'index' ) ),
+	esc_url( function_exists( 'get_sitemap_url' ) ? get_sitemap_url( 'index' ) : home_url( 'sitemap.xml' ) ), // @wp-since ignore
 );
 
 echo "\n- " . esc_html__( 'This page has just been automatically generated and may not be complete.', 'ym-fast-seo' );
@@ -50,7 +50,7 @@ foreach ( $ymfseo_public_post_types as $ymfseo_post_type_slug ) {
 	$ymfseo_post_type_query = new \WP_Query([
 		'post_type'      => $ymfseo_post_type_slug,
 		'posts_per_page' => 100,
-		'meta_query'     => [ // phpcs:ignore
+		'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'relation' => 'OR',
 			[
 				'key'     => 'ymfseo_fields',

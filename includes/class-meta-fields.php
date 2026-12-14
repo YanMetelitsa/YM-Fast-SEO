@@ -342,17 +342,44 @@ class MetaFields {
 	public static function print_custom_seo_column ( \WP_Post|\WP_Term $check_object ) {
 		$check = Checker::check_seo( $check_object );
 
-		\printf( '<span class="dashicons dashicons-%s %s" title="%s"></span> <ul><li>%s</li></ul>',
-			esc_attr( match ( $check[ 'status' ] ) {
-				'good'    => 'yes-alt',
-				'bad'     => 'warning',
-				'alert'   => 'warning',
-				'archive' => 'archive',
-				'noindex' => 'shield-alt',
-				default   => 'info',
-			}),
-			esc_attr( $check[ 'status' ] ),
-			esc_attr( implode( '&#013;', $check[ 'notes' ] ) ),
+		if ( function_exists( 'wp_get_icon' ) ) {
+			// WordPress Icons.
+			$icon_name = match ( $check[ 'status' ] ) {
+				'good'          => 'core-admin/published',
+				'alert'         => 'core-admin/caution',
+				'bad'           => 'core-admin/error',
+				'archive'       => 'core-admin/folder',
+				'not-published' => 'core/scheduled',
+				'noindex'       => 'core-admin/shield',
+				default         => 'core-admin/info',
+			};
+
+			\printf( '<span class="svg-icon" title="%s">%s</span>',
+				esc_attr( implode( '&#013;', $check[ 'notes' ] ) ),
+				wp_get_icon( $icon_name, [ // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized by wp_get_icon().
+					'size'  => 18,
+					'class' => 'svg-icon ' . $check[ 'status' ],
+				])
+			);
+		} else {
+			// Dashicons.
+			\printf( '<span class="dashicons dashicons-%s %s" title="%s"></span>',
+				esc_attr( match ( $check[ 'status' ] ) {
+					'good'          => 'yes-alt',
+					'bad'           => 'warning',
+					'alert'         => 'warning',
+					'archive'       => 'archive',
+					'not-published' => 'edit',
+					'noindex'       => 'shield-alt',
+					default         => 'info',
+				}),
+				esc_attr( $check[ 'status' ] ),
+				esc_attr( implode( '&#013;', $check[ 'notes' ] ) ),
+			);
+		}
+
+		// Notes list.
+		\printf( '<ul><li>%s</li></ul>',
 			wp_kses_post(
 				implode( '</li><li>',
 					array_map(
@@ -472,29 +499,39 @@ class MetaFields {
 
 					// Sets Post / Page meta title and description.
 					if ( $format ) {
-						// Plugin excerpt data.
-						$plugin_excerpt_length = MetaFields::get_excerpt_length();
-						$plugin_excerpt_more   = '&hellip;';
+						global $wp_filter;
 
-						// Theme excerpt data.
-						$theme_excerpt_length  = apply_filters( 'excerpt_length', 55 );         // phpcs:ignore
-						$theme_excerpt_more    = apply_filters( 'excerpt_more', '[&hellip;]' ); // phpcs:ignore
+						// Save original excerpt values.
+						$initial_excerpt_length = isset( $wp_filter[ 'excerpt_length' ] ) ? clone $wp_filter[ 'excerpt_length' ] : null;
+						$initial_excerpt_more   = isset( $wp_filter[ 'excerpt_more' ] )   ? clone $wp_filter[ 'excerpt_more' ]   : null;
 
-						// Rewrite excerpt data.
-						add_filter( 'excerpt_length', fn () : int    => $plugin_excerpt_length, PHP_INT_MAX );
-						add_filter( 'excerpt_more',   fn () : string => $plugin_excerpt_more,   PHP_INT_MAX );
+						// Remove all excerpt filters.
+						remove_all_filters( 'excerpt_length' );
+						remove_all_filters( 'excerpt_more' );
 
-						// Get data.
+						// Get and add YMFSEO excerpt parameters.
+						$ymfseo_excerpt_length = MetaFields::get_excerpt_length();
+						$ymfseo_excerpt_more   = '&hellip;';
+
+						add_filter( 'excerpt_length', fn () => $ymfseo_excerpt_length );
+						add_filter( 'excerpt_more',   fn () => $ymfseo_excerpt_more );
+
+						// Get Post data.
 						$post_title   = $queried_object->post_title;
 						$post_excerpt = get_the_excerpt( $queried_object );
 						$post_type    = $queried_object->post_type;
 
-						// Revert excerpt data back.
-						remove_all_filters( 'excerpt_length', PHP_INT_MAX );
-						remove_all_filters( 'excerpt_more',   PHP_INT_MAX );
-						
-						add_filter( 'excerpt_length', fn () : int    => $theme_excerpt_length );
-						add_filter( 'excerpt_more',   fn () : string => $theme_excerpt_more );
+						// Restore initial excerpt values.
+						remove_all_filters( 'excerpt_length' );
+						remove_all_filters( 'excerpt_more' );
+
+						if ( $initial_excerpt_length ) {
+							$wp_filter[ 'excerpt_length' ] = $initial_excerpt_length;
+						}
+
+						if ( $initial_excerpt_more ) {
+							$wp_filter[ 'excerpt_more' ] = $initial_excerpt_more;
+						}
 
 						// Format data.
 						$this->format_fields(
@@ -508,6 +545,11 @@ class MetaFields {
 							],
 						);
 
+						// Modify default title for front page.
+						if ( $queried_object_id == get_option( 'page_on_front' ) && $post_title === $meta_fields[ 'title' ] ) {
+							$meta_fields[ 'title' ] = get_bloginfo( 'sitename' );
+						}
+
 						if ( 'default' === $meta_fields[ 'page_type' ] ) {
 							$meta_fields[ 'page_type' ] = Settings::get_option( "post_type_page_type_{$post_type}", 'ItemPage' );
 						}
@@ -520,13 +562,13 @@ class MetaFields {
 					// Sets Post Type meta title and description.
 					if ( $format ) {
 						if ( empty( $meta_fields[ 'title' ] ) ) {
-							$settings_title = settings::get_option( "archive_title_{$queried_object->name}" );
+							$settings_title = Settings::get_option( "archive_title_{$queried_object->name}" );
 
 							$meta_fields[ 'title' ] = $settings_title ?? $queried_object->label;
 						}
 
 						if ( empty( $meta_fields[ 'description' ] ) ) {
-							$settings_description = settings::get_option( "archive_description_{$queried_object->name}" );
+							$settings_description = Settings::get_option( "archive_description_{$queried_object->name}" );
 
 							$meta_fields[ 'description' ] = $settings_description ?? $queried_object->description;
 						}

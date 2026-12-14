@@ -262,24 +262,42 @@ class Checker {
 	 * @return array {
 	 * 		Check result data.
 	 * 
-	 * 		@type string   $status Check status. May be `good`, `bad`, `alert`, `noindex`.
+	 * 		@type string   $status Check status. May be `good`, `bad`, `alert`, `archive`, `not-published`, `noindex`.
 	 * 		@type string[] $notes  Check notes.
 	 * }
 	 */
 	public static function check_seo ( \WP_Post|\WP_Term $object ) : array {
+		// Output data.
 		$status = 'good';
 		$notes  = [];
 
-		if ( $object instanceof \WP_Post && Checker::is_page_an_archive( $object ) ) {
-			return [
-				'status' => 'archive',
-				'notes'  => [
-					__( 'This is an Archive page.', 'ym-fast-seo' ),
-				],
-			];
-		}
-
 		$meta_fields = new MetaFields( $object );
+
+		// Is Archive.
+		if ( $object instanceof \WP_Post && Checker::is_page_an_archive( $object ) ) {
+			$corresponding_post_type = '';
+
+			foreach ( Core::get_public_post_types() as $post_type ) {
+				$archive_link = get_post_type_archive_link( $post_type );
+
+				if ( $archive_link && untrailingslashit( $archive_link ) === get_the_permalink( $object ) ) {
+					$corresponding_post_type = $post_type;
+					break;
+				}
+			}
+
+			if ( $corresponding_post_type ) {
+				$meta_fields->title = Settings::get_option( "archive_title_{$corresponding_post_type}" );
+				$meta_fields->description = Settings::get_option( "archive_description_{$corresponding_post_type}" );
+			} else {
+				return [
+					'status' => 'archive',
+					'notes'  => [
+						__( 'This is Archive page.', 'ym-fast-seo' ),
+					],
+				];
+			}
+		}
 
 		// Adds title parts if not hidden via settings.
 		if ( ! Settings::get_option( 'hide_title_parts' ) ) {
@@ -297,7 +315,7 @@ class Checker {
 
 		// Too short title.
 		if ( $title_length < Checker::$meta_lengths[ 'title' ][ 'min' ] ) {
-			$status = 'bad';
+			$status = 'alert';
 			/* translators: 1: Number of symbols, 2: Min length, 3: Max length */
 			$notes[] = \sprintf( __( 'Short title – %1$d (%2$d-%3$d).', 'ym-fast-seo' ),
 				esc_html( $title_length ),
@@ -322,17 +340,6 @@ class Checker {
 			$status  = 'bad';
 			$notes[] = __( 'No description.', 'ym-fast-seo' );
 		} else {
-			// Too short description.
-			if ( $description_length < Checker::$meta_lengths[ 'description' ][ 'min' ] ) {
-				$status = 'bad';
-				/* translators: 1: Number of symbols, 2: Min length, 3: Max length */
-				$notes[] = \sprintf( __( 'Short description – %1$d (%2$d-%3$d).', 'ym-fast-seo' ),
-					esc_html( $description_length ),
-					esc_html( Checker::$meta_lengths[ 'description' ][ 'min' ] ),
-					esc_html( Checker::$meta_lengths[ 'description' ][ 'max' ] ),
-				);
-			}
-
 			// Too long description.
 			if ( $description_length > Checker::$meta_lengths[ 'description' ][ 'max' ] ) {
 				$status = 'alert';
@@ -343,12 +350,23 @@ class Checker {
 					esc_html( Checker::$meta_lengths[ 'description' ][ 'max' ] ),
 				);
 			}
+			
+			// Too short description.
+			if ( $description_length < Checker::$meta_lengths[ 'description' ][ 'min' ] ) {
+				$status = 'bad';
+				/* translators: 1: Number of symbols, 2: Min length, 3: Max length */
+				$notes[] = \sprintf( __( 'Short description – %1$d (%2$d-%3$d).', 'ym-fast-seo' ),
+					esc_html( $description_length ),
+					esc_html( Checker::$meta_lengths[ 'description' ][ 'min' ] ),
+					esc_html( Checker::$meta_lengths[ 'description' ][ 'max' ] ),
+				);
+			}
 		}
 
 		if ( $object instanceof \WP_Post ) {
 			// Not public.
 			if ( 'publish' !== get_post_status( $object ) ) {
-				$status  = 'noindex';
+				$status  = 'not-published';
 				$notes[] = __( 'Post status is "Not published".', 'ym-fast-seo' );
 			}
 		}

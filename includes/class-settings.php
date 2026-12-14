@@ -30,6 +30,7 @@ class Settings {
 		'hide_users_sitemap'         => true,
 		'disable_users_rest_api'     => true,
 		'post_type_page_type_page'   => 'WebPage',
+		'archives_canonical_url'     => 'default',
 		'preview_image_id'           => 0,
 		'preview_size'               => 'summary_large_image',
 		'rep_type'                   => 'org',
@@ -218,10 +219,27 @@ class Settings {
 
 			/* translators: Settings section name */
 			Settings::add_section( 'archives', __( 'Archives', 'ym-fast-seo' ), 'dashicons-archive', [
-				'description' => count( $post_types_with_archives )
+				'description' => \count( $post_types_with_archives )
 					? ''
 					: __( 'Your site doesn’t currently have any post types that support archives.', 'ym-fast-seo' ),
 			]);
+
+			if ( $post_types_with_archives ) {
+				Settings::register_option(
+					'archives_canonical_url',
+					__( 'Canonical URL', 'ym-fast-seo' ),
+					'string',
+					'archives',
+					'select',
+					[
+						'options' => [
+							'default'          => _x( 'Default',          'canonical-url', 'ym-fast-seo' ),
+							'self_referencing' => _x( 'Self-referencing', 'canonical-url', 'ym-fast-seo' ),
+							'first_page'       => _x( 'First page',       'canonical-url', 'ym-fast-seo' ),
+						],
+					],
+				);
+			}
 
 			foreach ( $post_types_with_archives as $post_type ) {
 				Settings::register_option(
@@ -231,7 +249,8 @@ class Settings {
 					'archives',
 					'text',
 					[
-						'menu_icon' => $post_type->menu_icon,
+						'menu_icon'    => $post_type->menu_icon,
+						'length_check' => Checker::$meta_lengths[ 'title' ],
 					],
 				);
 				Settings::register_option(
@@ -241,7 +260,8 @@ class Settings {
 					'archives',
 					'textarea',
 					[
-						'class' => 'sub-field',
+						'class'        => 'sub-field',
+						'length_check' => Checker::$meta_lengths[ 'description' ],
 					],
 				);
 			}
@@ -573,10 +593,10 @@ class Settings {
 				[
 					'label'       => __( 'Enable IndexNow sending', 'ym-fast-seo' ),
 					'description' => implode([
-						\sprintf( Checker::is_site_public()
-							? ''
+						\sprintf( ! Checker::is_site_public()
 							/* translators: %s: Link to settings page */
-							: '<span class="dashicons dashicons-warning"></span> ' . __( 'The site is configured to <a href="%s">discourage indexing</a>, IndexNow is disabled regardless of this option.', 'ym-fast-seo' ),
+							? '<span class="dashicons dashicons-warning"></span> ' . __( 'The site is configured to <a href="%s">discourage indexing</a>, IndexNow is disabled regardless of this option.', 'ym-fast-seo' )
+							: '',
 							get_admin_url( null, 'options-reading.php#blog_public' ),
 						),
 					]),
@@ -676,14 +696,31 @@ class Settings {
 	 * }
 	 */
 	public static function add_section ( string $slug, string $title, string $icon, array $args = [] ) {
-		Settings::$registered_sections[] = [
-			'slug'  => $slug,
-			'title' => $title,
-			'icon'  => $icon,
+		$wp_dashicon_icon_map = [
+			'dashicons-admin-settings' => 'core-admin/settings',
+			'dashicons-admin-post'     => 'core-admin/pin',
+			'dashicons-archive'        => 'core-admin/folder',
+			'dashicons-tag'            => 'core-admin/tag',
+			'dashicons-format-image'   => 'core-admin/image',
+			'dashicons-businessperson' => 'core-admin/people',
+			'dashicons-rest-api'       => 'core-admin/plugins',
+			'dashicons-randomize'      => 'core-admin/shuffle',
+			'dashicons-admin-generic'  => 'core-admin/asterisk',
 		];
 
+		Settings::$registered_sections[] = [
+			'slug'    => $slug,
+			'title'   => $title,
+			'icon'    => $icon,
+			'wp_icon' => $wp_dashicon_icon_map[ $icon ] ?? '',
+		];
+
+		$icon_html = ( function_exists( 'wp_get_icon' ) && isset( $wp_dashicon_icon_map[ $icon ] ) )
+			? wp_get_icon( $wp_dashicon_icon_map[ $icon ], [ 'size' => 26, 'class' => 'svg-icon' ] )
+			: "<span class=\"dashicons {$icon}\"></span>";
+
 		add_settings_section( "ymfseo_{$slug}_section",
-			"<span class=\"dashicons {$icon}\"></span> {$title}",
+			"{$icon_html} {$title}",
 			fn ( $args ) => include YMFSEO_ROOT_DIR . 'parts/settings-section.php',
 			Settings::$params[ 'page_slug' ],
 			[
@@ -813,7 +850,6 @@ class Settings {
 		}
 
 		// Registers setting.
-		// phpcs:ignore
 		register_setting( Settings::$params[ 'page_slug' ], "ymfseo_{$slug}", [
 			'type'              => $type,
 			'default'           => Settings::$default_settings[ $slug ],

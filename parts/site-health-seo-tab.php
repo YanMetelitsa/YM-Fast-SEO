@@ -20,6 +20,12 @@
 					default   => false,
 				};
 
+				$ymfseo_dashicon_icon_map = [
+					'dashicons-yes-alt' => 'core-admin/published',
+					'dashicons-dismiss' => 'core-admin/error',
+					'dashicons-warning' => 'core-admin/caution',
+				];
+
 				$ymfseo_test_table = $ymfseo_test_result->content[ 'table' ] ?? null;
 				$ymfseo_test_links = $ymfseo_test_result->content[ 'links' ] ?? null;
 			?>
@@ -27,7 +33,13 @@
 			<h4 class="health-check-accordion-heading">
 				<button class="health-check-accordion-trigger" aria-controls="<?php echo esc_html( $ymfseo_test_id ); ?>" type="button">
 					<?php if ( $ymfseo_test_icon ) : ?>
-						<span class="dashicons <?php echo esc_html( $ymfseo_test_icon ); ?>"></span>
+						<?php if ( function_exists( 'wp_get_icon' ) && isset( $ymfseo_dashicon_icon_map[ $ymfseo_test_icon ] ) ) : ?>
+							<?php echo wp_get_icon( $ymfseo_dashicon_icon_map[ $ymfseo_test_icon ], [  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								'class' => 'svg-icon ' . $ymfseo_test_result->is_passed,
+							]); ?>
+						<?php else : ?>
+							<span class="dashicons <?php echo esc_html( $ymfseo_test_icon ); ?>"></span>
+						<?php endif; ?>
 					<?php endif; ?>
 
 					<span class="title">

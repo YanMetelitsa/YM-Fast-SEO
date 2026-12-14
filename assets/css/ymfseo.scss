@@ -15,6 +15,7 @@
 	--ymfseo-red:    #cc1818;
 	--ymfseo-green:  #00a32a;
 	--ymfseo-yellow: #ffb900;
+	--ymfseo-orange: #ff9900;
 	--ymfseo-blue:   #2271b1;
 
 	--ymfseo-settings-background: #fefefe;
@@ -67,16 +68,37 @@
 				color: var( --ymfseo-green );
 			}
 
-			&.bad {
-				color: var( --ymfseo-red );
-			}
-
 			&.alert {
 				color: var( --ymfseo-yellow );
 			}
 
-			&.noindex {
-				color: var( --ymfseo-blue );
+			&.bad {
+				color: var( --ymfseo-red );
+			}
+		}
+
+		.svg-icon {
+			stroke: var( --ymfseo-blue );
+
+			color: transparent;
+
+			@include wp-not-mobile {
+				margin-top: 1px;
+
+				display: flex;
+				justify-content: center;
+			}
+
+			&.good {
+				stroke: var( --ymfseo-green );
+			}
+
+			&.alert {
+				stroke: var( --ymfseo-orange );
+			}
+
+			&.bad {
+				stroke: var( --ymfseo-red );
 			}
 		}
 
@@ -429,6 +451,10 @@
 				@include wp-not-mobile {
 					scroll-margin-top: var( --ymfseo-gap-primary );
 				}
+
+				.svg-icon {
+					margin-bottom: -3px;
+				}
 			}
 
 			/* Description */
@@ -501,6 +527,12 @@
 
 									font-size: 16px;
 								}
+							}
+						}
+
+						td {
+							.ymfseo-length-indicator {
+								margin-top: 6px;
 							}
 						}
 
@@ -739,7 +771,26 @@
 				&.dashicons-dismiss {
 					color: var( --ymfseo-red );
 				}
-			}	
+			}
+
+			.svg-icon {
+				margin-right: 10px;
+				margin-bottom: -3px;
+
+				stroke: var( --ymfseo-blue );
+
+				&.yes {
+					stroke: var( --ymfseo-green );
+				}
+
+				&.no {
+					stroke: var( --ymfseo-red );
+				}
+
+				&.warning {
+					stroke: var( --ymfseo-yellow );
+				}
+			}
 		}
 
 		.health-check-accordion-panel {
